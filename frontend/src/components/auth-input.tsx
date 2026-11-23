@@ -1,3 +1,4 @@
+import { colors } from '../constants/theme';
 import { useState } from 'react';
 import { Pressable, StyleSheet, TextInput, type TextInputProps, View } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
@@ -9,6 +10,11 @@ type AuthInputProps = Pick<TextInputProps, 'autoCapitalize' | 'keyboardType'> & 
   value: string;
 };
 
+/**
+ * Campo de texto de Login y Registro (componente "Campo de texto" del Figma).
+ * Es un input CONTROLADO: el valor y su cambio los maneja la pantalla que lo usa (value / onChangeText).
+ * Si es de contraseña, muestra un botón con ícono de ojo para mostrar u ocultar lo escrito.
+ */
 export default function AuthInput({
   autoCapitalize = 'none',
   keyboardType = 'default',
@@ -25,7 +31,7 @@ export default function AuthInput({
       <TextInput
         style={styles.input}
         placeholder={placeholder}
-        placeholderTextColor="#858585"
+        placeholderTextColor={colors.placeholder}
         value={value}
         onChangeText={onChangeText}
         autoCapitalize={autoCapitalize}
@@ -44,11 +50,11 @@ export default function AuthInput({
           <Svg width={22} height={22} viewBox="0 0 24 24" fill="none">
             <Path
               d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6-10-6-10-6Z"
-              stroke="#929292"
+              stroke={colors.placeholder}
               strokeWidth={1.5}
             />
-            <Circle cx={12} cy={12} r={3} stroke="#929292" strokeWidth={1.5} />
-            {passwordVisible ? <Path d="m4 4 16 16" stroke="#929292" strokeWidth={1.5} /> : null}
+            <Circle cx={12} cy={12} r={3} stroke={colors.placeholder} strokeWidth={1.5} />
+            {passwordVisible ? <Path d="m4 4 16 16" stroke={colors.placeholder} strokeWidth={1.5} /> : null}
           </Svg>
         </Pressable>
       ) : null}
@@ -59,17 +65,17 @@ export default function AuthInput({
 const styles = StyleSheet.create({
   field: {
     alignItems: 'center',
-    backgroundColor: '#1C1C1C',
-    borderColor: '#B65C3F',
+    backgroundColor: colors.input,
+    borderColor: colors.inputBorder,
     borderRadius: 13,
-    borderWidth: 1.5,
+    borderWidth: 1,
     flexDirection: 'row',
-    height: 58,
-    marginBottom: 15,
+    height: 52,
+    marginBottom: 14,
     paddingHorizontal: 15
   },
   input: {
-    color: '#FFFFFF',
+    color: colors.text,
     flex: 1,
     fontSize: 16,
     height: '100%',

@@ -5,7 +5,15 @@ import { Stack, router, useSegments } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { auth } from '../../firebaseConfig';
+import { colors } from '../constants/theme';
 
+/**
+ * Layout raíz: envuelve TODA la app (Expo Router lo carga primero). Hace tres cosas:
+ *  1. Carga la tipografía de títulos antes de mostrar nada.
+ *  2. Escucha la sesión de Firebase.
+ *  3. Protege las rutas: sin sesión solo se ven Login y Registro; con sesión se entra a las pestañas.
+ * Las pantallas no navegan al iniciar o cerrar sesión: este archivo lo hace al cambiar `user`.
+ */
 export default function RootLayout() {
   const [fontsLoaded, fontError] = useFonts({ BarlowCondensed_600SemiBold_Italic });
   const [user, setUser] = useState<User | null>(null);
@@ -63,13 +71,13 @@ export default function RootLayout() {
 const styles = StyleSheet.create({
   errorScreen: {
     alignItems: 'center',
-    backgroundColor: '#000000',
+    backgroundColor: colors.background,
     flex: 1,
     justifyContent: 'center',
     padding: 24
   },
   errorText: {
-    color: '#FF8A76',
+    color: colors.error,
     fontSize: 16,
     textAlign: 'center'
   }

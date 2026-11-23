@@ -1,6 +1,11 @@
 import { StatusBar } from 'expo-status-bar';
 import { StyleSheet, Text, View } from 'react-native';
+import { colors, fonts, radius } from '../../constants/theme';
 
+/**
+ * Pantalla "Progreso". Por ahora solo muestra el estado vacío del Figma:
+ * el registro de series y repeticiones por entrenamiento se implementa en el siguiente avance.
+ */
 export default function ProgressScreen() {
   return (
     <View style={styles.screen}>
@@ -18,33 +23,20 @@ export default function ProgressScreen() {
 
 const styles = StyleSheet.create({
   screen: {
-    backgroundColor: '#000000',
+    backgroundColor: colors.background,
     flex: 1,
     paddingHorizontal: 24,
     paddingTop: 72
   },
-  title: {
-    color: '#F4F4F4',
-    fontFamily: 'BarlowCondensed_600SemiBold_Italic',
-    fontSize: 38
-  },
+  title: { color: colors.text, fontFamily: fonts.display, fontSize: 38 },
   card: {
-    backgroundColor: '#171717',
-    borderColor: '#2B2B2B',
-    borderRadius: 16,
+    backgroundColor: colors.surface,
+    borderColor: colors.border,
+    borderRadius: radius.card,
     borderWidth: 1,
     marginTop: 28,
     padding: 20
   },
-  cardTitle: {
-    color: '#F4F4F4',
-    fontSize: 18,
-    fontWeight: '700'
-  },
-  description: {
-    color: '#A0A0A0',
-    fontSize: 15,
-    lineHeight: 22,
-    marginTop: 8
-  }
+  cardTitle: { color: colors.text, fontSize: 20, fontWeight: '700' },
+  description: { color: colors.textSecondary, fontSize: 16, lineHeight: 24, marginTop: 8 }
 });

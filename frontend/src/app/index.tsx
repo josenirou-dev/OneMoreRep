@@ -1,149 +1,95 @@
 import { sendPasswordResetEmail, signInWithEmailAndPassword } from 'firebase/auth';
 import { useState } from 'react';
-import { Link } from 'expo-router';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { StatusBar } from 'expo-status-bar';
+import { Pressable, StyleSheet, Text } from 'react-native';
 import { auth } from '../../firebaseConfig';
 import AuthInput from '../components/auth-input';
-import Logo from '../components/logo';
+import AuthScreen, { AuthMessage } from '../components/auth-screen';
+import Button from '../components/button';
+import { colors, minTouch } from '../constants/theme';
 
+/**
+ * Pantalla de inicio de sesión (ruta "/").
+ * Al iniciar sesión no navegamos desde aquí: src/app/_layout.tsx detecta el cambio de sesión
+ * de Firebase y redirige solo a las pestañas.
+ */
 export default function LoginScreen() {
+  // Estado controlado: cada campo vive en un useState y el TextInput muestra siempre ese valor.
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [message, setMessage] = useState('');
-  const [messageIsError, setMessageIsError] = useState(false);
+  const [message, setMessage] = useState<{ text: string; isError: boolean } | null>(null);
   const [isLoading, setIsLoading] = useState(false);
+
   const handleLogin = async () => {
-    setMessage('');
+    setMessage(null);
     setIsLoading(true);
     try {
       await signInWithEmailAndPassword(auth, email, password);
     } catch (error) {
-      setMessageIsError(true);
-      setMessage(`Error al entrar: ${error instanceof Error ? error.message : String(error)}`);
+      setMessage({
+        text: `Error al entrar: ${error instanceof Error ? error.message : String(error)}`,
+        isError: true
+      });
     } finally {
-      setIsLoading(false);
+      setIsLoading(false); // se ejecuta siempre, haya error o no
     }
   };
 
   const handlePasswordReset = async () => {
-    setMessage('');
+    setMessage(null);
     if (!email.trim()) {
-      setMessageIsError(true);
-      setMessage('Escribe tu correo para enviarte el enlace de recuperación.');
+      setMessage({ text: 'Escribe tu correo para enviarte el enlace de recuperación.', isError: true });
       return;
     }
 
     try {
       await sendPasswordResetEmail(auth, email.trim());
-      setMessageIsError(false);
-      setMessage('Te enviamos un enlace para restablecer tu contraseña.');
+      setMessage({ text: 'Te enviamos un enlace para restablecer tu contraseña.', isError: false });
     } catch (error) {
-      setMessageIsError(true);
-      setMessage(`Error al recuperar la contraseña: ${error instanceof Error ? error.message : String(error)}`);
+      setMessage({
+        text: `Error al recuperar la contraseña: ${error instanceof Error ? error.message : String(error)}`,
+        isError: true
+      });
     }
   };
 
   return (
-    <View style={styles.screen}>
-      <StatusBar style="light" />
-      <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
-        <Logo width={250} height={80} />
-        <Text numberOfLines={1} style={styles.title}>
-          Bienvenido de vuelta
-        </Text>
-        <View style={styles.form}>
-          <AuthInput
-            placeholder="Correo electrónico"
-            value={email}
-            onChangeText={setEmail}
-            keyboardType="email-address"
-          />
-          <AuthInput
-            placeholder="Contraseña"
-            value={password}
-            onChangeText={setPassword}
-            secureTextEntry
-          />
-          <Pressable
-            accessibilityRole="button"
-            onPress={handlePasswordReset}
-            style={styles.forgotPassword}
-          >
-            <Text style={styles.forgotPasswordText}>¿Olvidaste tu contraseña?</Text>
-          </Pressable>
-          {message ? (
-            <Text style={[styles.message, messageIsError && styles.errorMessage]}>{message}</Text>
-          ) : null}
-          <PressableButton
-            label={isLoading ? 'Iniciando sesión...' : 'Iniciar Sesión'}
-            onPress={handleLogin}
-            disabled={isLoading}
-          />
-        </View>
-        <View style={styles.prompt}>
-          <Text style={styles.promptText}>¿No tienes cuenta? </Text>
-          <Link href="/register" style={styles.link}>Regístrate</Link>
-        </View>
-      </ScrollView>
-    </View>
-  );
-}
-
-function PressableButton({
-  disabled,
-  label,
-  onPress
-}: {
-  disabled: boolean;
-  label: string;
-  onPress: () => void;
-}) {
-  return (
-    <Pressable
-      accessibilityRole="button"
-      onPress={disabled ? undefined : onPress}
-      style={[styles.submitButton, disabled && styles.disabledButton]}
+    <AuthScreen
+      title="Bienvenido de vuelta"
+      footerText="¿No tienes cuenta? "
+      linkLabel="Regístrate"
+      href="/register"
     >
-      <Text style={styles.submitButtonText}>{label}</Text>
-    </Pressable>
+      <AuthInput
+        placeholder="Correo electrónico"
+        value={email}
+        onChangeText={setEmail}
+        keyboardType="email-address"
+      />
+      <AuthInput
+        placeholder="Contraseña"
+        value={password}
+        onChangeText={setPassword}
+        secureTextEntry
+      />
+      <Pressable accessibilityRole="button" onPress={handlePasswordReset} style={styles.forgotPassword}>
+        <Text style={styles.forgotPasswordText}>¿Olvidaste tu contraseña?</Text>
+      </Pressable>
+      {message ? <AuthMessage text={message.text} isError={message.isError} /> : null}
+      <Button
+        label={isLoading ? 'Iniciando sesión...' : 'Iniciar sesión'}
+        loading={isLoading}
+        onPress={handleLogin}
+      />
+    </AuthScreen>
   );
 }
 
 const styles = StyleSheet.create({
-  screen: { backgroundColor: '#000000', flex: 1 },
-  container: {
-    alignItems: 'center',
-    flexGrow: 1,
+  forgotPassword: {
+    alignSelf: 'flex-end',
     justifyContent: 'center',
-    paddingHorizontal: 25,
-    paddingVertical: 32
+    marginBottom: 12,
+    minHeight: minTouch
   },
-  title: {
-    color: '#F4F4F4',
-    fontFamily: 'BarlowCondensed_600SemiBold_Italic',
-    fontSize: 28,
-    marginBottom: 27,
-    marginTop: 25,
-    textAlign: 'center'
-  },
-  form: { maxWidth: 360, width: '100%' },
-  forgotPassword: { alignSelf: 'flex-end', marginBottom: 25 },
-  forgotPasswordText: { color: '#C66B59', fontSize: 14 },
-  message: { color: '#FFFFFF', fontSize: 14, marginBottom: 14, textAlign: 'center' },
-  errorMessage: { color: '#FF8A76' },
-  submitButton: {
-    alignItems: 'center',
-    backgroundColor: '#FF4500',
-    borderRadius: 13,
-    justifyContent: 'center',
-    minHeight: 55,
-    paddingHorizontal: 12,
-    paddingVertical: 12
-  },
-  submitButtonText: { color: '#171717', fontSize: 20, fontWeight: 'bold', textAlign: 'center' },
-  disabledButton: { opacity: 0.6 },
-  prompt: { flexDirection: 'row', justifyContent: 'center', marginTop: 20 },
-  promptText: { color: '#F4F4F4', fontSize: 15 },
-  link: { color: '#F15A37', fontSize: 15, fontWeight: 'bold' }
+  forgotPasswordText: { color: colors.primaryLight, fontSize: 14 }
 });

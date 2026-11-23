@@ -1,127 +1,79 @@
 import { createUserWithEmailAndPassword, updateProfile } from 'firebase/auth';
-import { Link } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { StatusBar } from 'expo-status-bar';
-import AuthInput from '../components/auth-input';
-import Logo from '../components/logo';
 import { auth } from '../../firebaseConfig';
+import AuthInput from '../components/auth-input';
+import AuthScreen, { AuthMessage } from '../components/auth-screen';
+import Button from '../components/button';
 
+/** Pantalla de registro (ruta "/register"). Crea la cuenta en Firebase y guarda el nombre del usuario. */
 export default function RegisterScreen() {
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [message, setMessage] = useState('');
-  const [messageIsError, setMessageIsError] = useState(false);
+  const [message, setMessage] = useState<{ text: string; isError: boolean } | null>(null);
   const [isLoading, setIsLoading] = useState(false);
+
   const handleRegister = async () => {
-    setMessage('');
+    setMessage(null);
     if (!fullName.trim()) {
-      setMessageIsError(true);
-      setMessage('Escribe tu nombre completo.');
+      setMessage({ text: 'Escribe tu nombre completo.', isError: true });
       return;
     }
 
     setIsLoading(true);
-
     try {
       const credential = await createUserWithEmailAndPassword(auth, email.trim(), password);
       try {
+        // El nombre se guarda aparte: Firebase crea la cuenta solo con correo y contraseña.
         await updateProfile(credential.user, { displayName: fullName.trim() });
+        setMessage({ text: 'Cuenta creada correctamente.', isError: false });
       } catch (error) {
-        setMessageIsError(true);
-        setMessage(`La cuenta se creó, pero no se pudo guardar tu nombre: ${error instanceof Error ? error.message : String(error)}`);
-        return;
+        setMessage({
+          text: `La cuenta se creó, pero no se pudo guardar tu nombre: ${error instanceof Error ? error.message : String(error)}`,
+          isError: true
+        });
       }
-      setMessageIsError(false);
-      setMessage('Cuenta creada correctamente.');
     } catch (error) {
-      setMessageIsError(true);
-      setMessage(`Error al registrarse: ${error instanceof Error ? error.message : String(error)}`);
+      setMessage({
+        text: `Error al registrarse: ${error instanceof Error ? error.message : String(error)}`,
+        isError: true
+      });
     } finally {
       setIsLoading(false);
     }
   };
 
   return (
-    <View style={styles.screen}>
-      <StatusBar style="light" />
-      <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
-        <Logo width={250} height={80} />
-        <Text numberOfLines={1} style={styles.title}>
-          Crear cuenta
-        </Text>
-        <View style={styles.form}>
-          <AuthInput
-            placeholder="Nombre completo"
-            value={fullName}
-            onChangeText={setFullName}
-            autoCapitalize="words"
-          />
-          <AuthInput
-            placeholder="Correo electrónico"
-            value={email}
-            onChangeText={setEmail}
-            keyboardType="email-address"
-          />
-          <AuthInput
-            placeholder="Contraseña"
-            value={password}
-            onChangeText={setPassword}
-            secureTextEntry
-          />
-          {message ? (
-            <Text style={[styles.message, messageIsError && styles.errorMessage]}>{message}</Text>
-          ) : null}
-          <Pressable
-            accessibilityRole="button"
-            onPress={isLoading ? undefined : handleRegister}
-            style={[styles.submitButton, isLoading && styles.disabledButton]}
-          >
-            <Text style={styles.submitButtonText}>{isLoading ? 'Creando cuenta...' : 'Registrarse'}</Text>
-          </Pressable>
-        </View>
-        <View style={styles.prompt}>
-          <Text style={styles.promptText}>¿Ya tienes cuenta? </Text>
-          <Link href="/" style={styles.link}>Inicia sesión</Link>
-        </View>
-      </ScrollView>
-    </View>
+    <AuthScreen
+      title="Crear cuenta"
+      footerText="¿Ya tienes cuenta? "
+      linkLabel="Inicia sesión"
+      href="/"
+    >
+      <AuthInput
+        placeholder="Nombre completo"
+        value={fullName}
+        onChangeText={setFullName}
+        autoCapitalize="words"
+      />
+      <AuthInput
+        placeholder="Correo electrónico"
+        value={email}
+        onChangeText={setEmail}
+        keyboardType="email-address"
+      />
+      <AuthInput
+        placeholder="Contraseña"
+        value={password}
+        onChangeText={setPassword}
+        secureTextEntry
+      />
+      {message ? <AuthMessage text={message.text} isError={message.isError} /> : null}
+      <Button
+        label={isLoading ? 'Creando cuenta...' : 'Registrarse'}
+        loading={isLoading}
+        onPress={handleRegister}
+      />
+    </AuthScreen>
   );
 }
-
-const styles = StyleSheet.create({
-  screen: { backgroundColor: '#000000', flex: 1 },
-  container: {
-    alignItems: 'center',
-    flexGrow: 1,
-    justifyContent: 'center',
-    paddingHorizontal: 25,
-    paddingVertical: 32
-  },
-  title: {
-    color: '#F4F4F4',
-    fontFamily: 'BarlowCondensed_600SemiBold_Italic',
-    fontSize: 28,
-    marginBottom: 27,
-    marginTop: 25,
-    textAlign: 'center'
-  },
-  form: { maxWidth: 360, width: '100%' },
-  message: { color: '#FFFFFF', fontSize: 14, marginBottom: 14, textAlign: 'center' },
-  errorMessage: { color: '#FF8A76' },
-  submitButton: {
-    alignItems: 'center',
-    backgroundColor: '#FF4500',
-    borderRadius: 13,
-    justifyContent: 'center',
-    minHeight: 55,
-    paddingHorizontal: 12,
-    paddingVertical: 12
-  },
-  submitButtonText: { color: '#171717', fontSize: 20, fontWeight: 'bold', textAlign: 'center' },
-  disabledButton: { opacity: 0.6 },
-  prompt: { flexDirection: 'row', justifyContent: 'center', marginTop: 20 },
-  promptText: { color: '#F4F4F4', fontSize: 15 },
-  link: { color: '#F15A37', fontSize: 15, fontWeight: 'bold' }
-});
