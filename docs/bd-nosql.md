@@ -214,7 +214,7 @@ Si aparece un error `querySrv` al conectar, usar en `MONGODB_URI` la cadena de c
 
 **Herramienta:** Claude Code (modelo Claude Sonnet 5.5).
 
-**En qué se usó:** análisis de la rúbrica y de los modelos existentes; escritura y ejecución de la colección `users`, los scripts de `database/`, las imágenes de salida de los scripts (con Playwright) y este informe. Los modelos `routines` y `workouts` ya existían antes de esta conversación.
+**En qué se usó:** análisis de la rúbrica y de los modelos existentes; escritura y ejecución de la colección `users`, los scripts de `database/`, las imágenes de salida de los scripts (con Playwright) y este informe. Los modelos `routines` y `workouts` y la API ya existían antes de este trabajo; según la [bitácora del proyecto](bitacora.md), el backend y la base de datos se hicieron con GitHub Copilot.
 
 ### Prompts principales
 
