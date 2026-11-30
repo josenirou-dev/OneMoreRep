@@ -4,17 +4,12 @@ App móvil para **registrar tus entrenamientos sin perder el ritmo**. Resuelve u
 
 > Proyecto del curso *Tecnologías Web y Móviles* (Ingeniería Civil en Informática), Avance N°1: diseño UI/UX y frontend móvil.
 
-- **Diseño en Figma:** `PEGAR AQUÍ EL ENLACE`
+- **Base de datos NoSQL (informe):** [docs/bd-nosql.md](./docs/bd-nosql.md), con los scripts en [database/](./database/)
 - **Bitácora de diseño y uso de IA:** [docs/bitacora.md](./docs/bitacora.md)
 - **Guía del código:** [docs/guia-codigo.md](./docs/guia-codigo.md)
 
-## Capturas
-
-| Login | Rutinas | Crear rutina | Perfil |
-|---|---|---|---|
-| ![Login](docs/img/login.png) | ![Rutinas](docs/img/rutinas.png) | ![Crear rutina](docs/img/crear-rutina.png) | ![Perfil](docs/img/perfil.png) |
-
-<!-- TODO: guardar las capturas tomadas en el teléfono con esos nombres en docs/img/ -->
+<!-- TODO Avance N°1: agregar el enlace de Figma y las capturas del teléfono
+(docs/img/login.png, rutinas.png, crear-rutina.png y perfil.png). -->
 
 ## Qué puedes hacer en la app
 
@@ -97,8 +92,8 @@ OneMoreRep/
 │       ├── constants/     Colores, fuentes y medidas (iguales al Figma)
 │       └── lib/           Llamadas a la API y lógica de validación
 ├── backend/           API (Express + MongoDB)
-├── design/            Maqueta HTML de apoyo del diseño
-└── docs/              Bitácora y guía del código
+├── database/          Validación, datos de prueba, consultas e índices (MongoDB)
+└── docs/              Informe de la base de datos, bitácora y guía del código
 ```
 
 Más detalle en [docs/guia-codigo.md](./docs/guia-codigo.md).
