@@ -15,7 +15,7 @@ App móvil para **registrar tus entrenamientos sin perder el ritmo**. Resuelve u
 
 - Crear una cuenta, iniciar sesión y recuperar la contraseña (Firebase Authentication).
 - **Rutinas:** crear, ver, editar y eliminar rutinas, guardadas en MongoDB Atlas. Cada ejercicio tiene nombre, series y tipo de carga (peso corporal, kilos o ambos).
-- **Foto de la rutina (cámara o galería):** al crear o editar una rutina se puede tomar una foto o elegir una de la galería. Se guarda en la base y se ve en la tarjeta. Si se rechaza el permiso, la app avisa y sigue funcionando.
+- **Foto de cada ejercicio (cámara o galería, opcional):** al agregar o editar un ejercicio se puede tomar una foto o elegir una de la galería. La foto se achica, se guarda en la base y se ve junto al ejercicio y en la tarjeta de la rutina. Si se rechaza el permiso, la app avisa y sigue funcionando.
 - Navegar con una barra de pestañas: Rutinas, Progreso y Perfil.
 - **Progreso:** pantalla preparada; el registro de series por entrenamiento llega en el siguiente avance.
 
