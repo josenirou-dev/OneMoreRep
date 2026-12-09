@@ -2,10 +2,10 @@
 
 App móvil para **registrar tus entrenamientos sin perder el ritmo**. Resuelve un problema concreto del gimnasio: anotar las series y repeticiones entre un descanso y otro, con una mano libre y pocos segundos, sin depender de notas o papel.
 
-> Proyecto del curso *Tecnologías Web y Móviles* (Ingeniería Civil en Informática), Avance N°1: diseño UI/UX y frontend móvil.
+> Proyecto del curso *Tecnologías Web y Móviles* (Ingeniería Civil en Informática), Avance N°2: integración con base de datos NoSQL (MongoDB) y funcionalidad nativa (cámara y galería).
 
 - **Base de datos NoSQL (informe):** [docs/bd-nosql.md](./docs/bd-nosql.md), con los scripts en [database/](./database/)
-- **Bitácora de diseño y uso de IA:** [docs/bitacora.md](./docs/bitacora.md)
+- **Bitácora de diseño y uso de IA** (incluye la sección del Avance N°2): [docs/bitacora.md](./docs/bitacora.md)
 - **Guía del código:** [docs/guia-codigo.md](./docs/guia-codigo.md)
 
 <!-- TODO Avance N°1: agregar el enlace de Figma y las capturas del teléfono
@@ -14,7 +14,8 @@ App móvil para **registrar tus entrenamientos sin perder el ritmo**. Resuelve u
 ## Qué puedes hacer en la app
 
 - Crear una cuenta, iniciar sesión y recuperar la contraseña (Firebase Authentication).
-- **Rutinas:** crear, ver, editar y eliminar rutinas. Cada ejercicio tiene nombre, series y tipo de carga (peso corporal, kilos o ambos).
+- **Rutinas:** crear, ver, editar y eliminar rutinas, guardadas en MongoDB Atlas. Cada ejercicio tiene nombre, series y tipo de carga (peso corporal, kilos o ambos).
+- **Foto de la rutina (cámara o galería):** al crear o editar una rutina se puede tomar una foto o elegir una de la galería. Se guarda en la base y se ve en la tarjeta. Si se rechaza el permiso, la app avisa y sigue funcionando.
 - Navegar con una barra de pestañas: Rutinas, Progreso y Perfil.
 - **Progreso:** pantalla preparada; el registro de series por entrenamiento llega en el siguiente avance.
 
@@ -24,6 +25,7 @@ App móvil para **registrar tus entrenamientos sin perder el ritmo**. Resuelve u
 |---|---|
 | App móvil | React Native 0.88 + **Expo SDK 58**, TypeScript, **Expo Router** (navegación por archivos) |
 | Autenticación | Firebase Authentication |
+| Funcionalidad nativa | `expo-image-picker` (cámara y galería) |
 | API | Node.js + Express 5 |
 | Base de datos | MongoDB Atlas (Mongoose) |
 | Diseño | Figma |
@@ -59,7 +61,7 @@ cd ../frontend && npm install
 
 1. Copia `frontend/.env.example` a `frontend/.env`.
 2. Cambia la IP de `EXPO_PUBLIC_API_URL` por la **IP local de tu computador** (por ejemplo, `http://192.168.1.13:3000`). En Windows: `ipconfig`; en macOS/Linux: `ifconfig`.
-3. Revisa que `frontend/firebaseConfig.js` apunte a tu proyecto de Firebase.
+3. Completa las variables `EXPO_PUBLIC_FIREBASE_*` con la configuración web de tu proyecto de Firebase (*Configuración del proyecto → Tus apps*).
 
 ### 4. Ejecutar
 
@@ -80,6 +82,28 @@ Comprueba la API en `http://localhost:3000/health`: debe responder `{"status":"o
 Abre **Expo Go** en el teléfono y escanea el código QR que muestra la terminal.
 
 > Si cambias de red Wi-Fi, vuelve a poner la IP del computador en `frontend/.env` y reinicia con `npx expo start --clear`.
+
+## Variables de entorno
+
+Los archivos `.env` no se suben a Git; cada `.env.example` lista los nombres.
+
+| Archivo | Variable | Para qué |
+|---|---|---|
+| `backend/.env` | `PORT` | Puerto de la API (3000) |
+| `backend/.env` | `MONGODB_URI` | Cadena de conexión a Atlas (solo en el backend) |
+| `backend/.env` | `GOOGLE_APPLICATION_CREDENTIALS` | Ruta a la clave de servicio de Firebase |
+| `frontend/.env` | `EXPO_PUBLIC_API_URL` | URL de la API (IP local del computador) |
+| `frontend/.env` | `EXPO_PUBLIC_FIREBASE_*` | Configuración web de Firebase (6 variables) |
+
+Todo lo que empieza con `EXPO_PUBLIC_` queda dentro de la app, por eso ahí no va ningún secreto.
+
+## Arquitectura
+
+```
+Pantalla (rutinas.tsx) → servicio (lib/api.ts, fetch) → API Express → Mongoose → MongoDB Atlas
+```
+
+La API verifica el token de Firebase y usa el `uid` como dueño de cada rutina. Detalle en la sección "Avance N°2" de [docs/bitacora.md](./docs/bitacora.md).
 
 ## Estructura del proyecto
 
