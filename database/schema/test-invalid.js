@@ -14,6 +14,13 @@ const cases = {
     exercises: [{ name: 'Sentadillas', loadType: 'elastico', sets: 50 }], // tipo no permitido y sobre 30 series
     ...stamps
   },
+  'routines (foto)': {
+    ownerId: 'uid-rechazado',
+    name: 'Piernas',
+    exercises: [],
+    photo: 123, // la foto debe ser texto (data URI) o null
+    ...stamps
+  },
   workouts: {
     ownerId: 'uid-rechazado',
     routineId: 'no-es-un-objectid',
@@ -26,7 +33,7 @@ const cases = {
 const { db, close } = await connect();
 try {
   for (const [name, invalid] of Object.entries(cases)) {
-    const collection = db.collection(name);
+    const collection = db.collection(name.split(' ')[0]);
     let rejection;
     try {
       const { insertedId } = await collection.insertOne({ ...invalid });

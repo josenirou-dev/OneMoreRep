@@ -10,6 +10,7 @@ export type Routine = {
   _id: string;
   name: string;
   exercises: RoutineExercise[];
+  photo?: string | null;
   createdAt: string;
   updatedAt: string;
 };
@@ -58,11 +59,12 @@ export function getRoutines(idToken: string) {
 export function createRoutine(
   idToken: string,
   name: string,
-  exercises: RoutineExercise[]
+  exercises: RoutineExercise[],
+  photo: string | null
 ) {
   return request<Routine>('/api/routines', idToken, {
     method: 'POST',
-    body: JSON.stringify({ name, exercises })
+    body: JSON.stringify({ name, exercises, photo })
   });
 }
 
@@ -70,11 +72,12 @@ export function updateRoutine(
   idToken: string,
   routineId: string,
   name: string,
-  exercises: RoutineExercise[]
+  exercises: RoutineExercise[],
+  photo: string | null
 ) {
   return request<Routine>(`/api/routines/${routineId}`, idToken, {
     method: 'PUT',
-    body: JSON.stringify({ name, exercises })
+    body: JSON.stringify({ name, exercises, photo })
   });
 }
 

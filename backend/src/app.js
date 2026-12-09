@@ -6,7 +6,7 @@ import routinesRouter from './routes/routines.js';
 const app = express();
 
 app.use(cors());
-app.use(express.json({ limit: '10kb' }));
+app.use(express.json({ limit: '1mb' }));
 
 app.get('/health', (_request, response) => {
   response.json({

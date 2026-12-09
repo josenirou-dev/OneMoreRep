@@ -32,6 +32,14 @@ function hasValidExercises(exercises) {
   );
 }
 
+// Solo se aceptan fotos JPEG en base64 de hasta ~700 KB, o null para no tener foto.
+function isValidPhoto(photo) {
+  return (
+    photo === null ||
+    (typeof photo === 'string' && photo.length <= 700000 && photo.startsWith('data:image/jpeg;base64,'))
+  );
+}
+
 function normalizeExercises(exercises) {
   return exercises.map(({ name, imageKey, loadType, weightKg, sets }) => ({
     name: name.trim(),
@@ -58,6 +66,7 @@ router.get('/', async (request, response, next) => {
 router.post('/', async (request, response, next) => {
   const name = typeof request.body?.name === 'string' ? request.body.name.trim() : '';
   const exercises = request.body?.exercises ?? [];
+  const photo = request.body?.photo ?? null;
 
   if (!name || name.length > 80) {
     response.status(400).json({ error: 'El nombre debe tener entre 1 y 80 caracteres.' });
@@ -69,11 +78,17 @@ router.post('/', async (request, response, next) => {
     return;
   }
 
+  if (!isValidPhoto(photo)) {
+    response.status(400).json({ error: 'La foto debe ser un JPEG de hasta 700 KB.' });
+    return;
+  }
+
   try {
     const routine = await Routine.create({
       ownerId: request.userId,
       name,
-      exercises: normalizeExercises(exercises)
+      exercises: normalizeExercises(exercises),
+      photo
     });
     response.status(201).json(routine);
   } catch (error) {
@@ -89,6 +104,7 @@ router.put('/:routineId', async (request, response, next) => {
 
   const name = typeof request.body?.name === 'string' ? request.body.name.trim() : '';
   const exercises = request.body?.exercises;
+  const photo = request.body?.photo ?? null;
 
   if (!name || name.length > 80) {
     response.status(400).json({ error: 'El nombre debe tener entre 1 y 80 caracteres.' });
@@ -100,10 +116,15 @@ router.put('/:routineId', async (request, response, next) => {
     return;
   }
 
+  if (!isValidPhoto(photo)) {
+    response.status(400).json({ error: 'La foto debe ser un JPEG de hasta 700 KB.' });
+    return;
+  }
+
   try {
     const routine = await Routine.findOneAndUpdate(
       { _id: request.params.routineId, ownerId: request.userId },
-      { $set: { name, exercises: normalizeExercises(exercises) } },
+      { $set: { name, exercises: normalizeExercises(exercises), photo } },
       { new: true, runValidators: true }
     );
 

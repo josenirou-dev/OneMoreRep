@@ -26,6 +26,14 @@
     "plugins": [
       "expo-router",
       [
+        "expo-image-picker",
+        {
+          "photosPermission": "OneMoreRep usa tu galería para poner una foto a tus rutinas.",
+          "cameraPermission": "OneMoreRep usa tu cámara para tomar la foto de tu rutina.",
+          "microphonePermission": false
+        }
+      ],
+      [
         "expo-splash-screen",
         {
           "backgroundColor": "#208AEF",

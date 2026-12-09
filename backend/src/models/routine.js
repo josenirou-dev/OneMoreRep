@@ -50,6 +50,12 @@ const routineSchema = new mongoose.Schema(
     exercises: {
       type: [routineExerciseSchema],
       default: []
+    },
+    // Foto de la rutina como data URI JPEG (base64). shortcut: va en Mongo y no en un Storage, migrar a Firebase Storage si crecen las fotos.
+    photo: {
+      type: String,
+      maxlength: 700000,
+      default: null
     }
   },
   { timestamps: true }

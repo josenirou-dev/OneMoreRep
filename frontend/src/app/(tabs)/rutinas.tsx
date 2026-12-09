@@ -1,10 +1,12 @@
-import { onAuthStateChanged } from 'firebase/auth';
+import * as ImagePicker from 'expo-image-picker';
 import { StatusBar } from 'expo-status-bar';
+import { onAuthStateChanged } from 'firebase/auth';
 import { useCallback, useEffect, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
   FlatList,
+  Image,
   RefreshControl,
   StyleSheet,
   Text,
@@ -63,6 +65,7 @@ export default function RoutinesScreen() {
   const [creationStep, setCreationStep] = useState<CreationStep>(null);
   const [editingRoutineId, setEditingRoutineId] = useState<string | null>(null); // null = se está creando
   const [name, setName] = useState('');
+  const [photo, setPhoto] = useState<string | null>(null); // data URI JPEG o null
   const [exercises, setExercises] = useState<RoutineExercise[]>([]);
   const [editingExerciseIndex, setEditingExerciseIndex] = useState<number | null>(null);
 
@@ -100,6 +103,7 @@ export default function RoutinesScreen() {
     setCreationStep(null);
     setEditingRoutineId(null);
     setName('');
+    setPhoto(null);
     setExercises([]);
     setEditingExerciseIndex(null);
     setErrorMessage('');
@@ -114,6 +118,7 @@ export default function RoutinesScreen() {
     resetCreation();
     setEditingRoutineId(routine._id);
     setName(routine.name);
+    setPhoto(routine.photo ?? null);
     setExercises(routine.exercises ?? []);
     setCreationStep('name');
   };
@@ -125,6 +130,47 @@ export default function RoutinesScreen() {
     }
     setErrorMessage('');
     setCreationStep('exercises');
+  };
+
+  // ---------- Foto (funcionalidad nativa: cámara o galería) ----------
+
+  /** Abre la cámara o la galería. Si el usuario rechaza el permiso, solo muestra un aviso. */
+  const pickPhoto = async (source: 'camera' | 'library') => {
+    setErrorMessage('');
+    try {
+      const permission =
+        source === 'camera'
+          ? await ImagePicker.requestCameraPermissionsAsync()
+          : await ImagePicker.requestMediaLibraryPermissionsAsync();
+      if (!permission.granted) {
+        setErrorMessage(
+          source === 'camera'
+            ? 'Sin permiso de cámara no se puede tomar la foto. Puedes activarlo en los ajustes del teléfono.'
+            : 'Sin permiso de galería no se puede elegir la foto. Puedes activarlo en los ajustes del teléfono.'
+        );
+        return;
+      }
+      const options: ImagePicker.ImagePickerOptions = {
+        mediaTypes: ['images'],
+        allowsEditing: true,
+        aspect: [16, 9],
+        quality: 0.2, // calidad baja: la foto se guarda en Mongo como base64
+        base64: true
+      };
+      const result =
+        source === 'camera'
+          ? await ImagePicker.launchCameraAsync(options)
+          : await ImagePicker.launchImageLibraryAsync(options);
+      if (result.canceled) return;
+      const base64 = result.assets[0].base64;
+      if (!base64 || base64.length > 600000) {
+        setErrorMessage('La foto es muy pesada. Prueba con otra o recórtala.');
+        return;
+      }
+      setPhoto(`data:image/jpeg;base64,${base64}`);
+    } catch (error) {
+      setErrorMessage(messageOf(error));
+    }
   };
 
   // ---------- Ejercicios de la rutina (solo en memoria hasta pulsar "Guardar") ----------
@@ -171,11 +217,11 @@ export default function RoutinesScreen() {
     try {
       const idToken = await getIdToken('Inicia sesión para crear una rutina.');
       if (editingRoutineId) {
-        const updated = await updateRoutine(idToken, editingRoutineId, routineName, exercises);
+        const updated = await updateRoutine(idToken, editingRoutineId, routineName, exercises, photo);
         // Se reemplaza solo la rutina editada, sin volver a pedir toda la lista.
         setRoutines((current) => current.map((r) => (r._id === updated._id ? updated : r)));
       } else {
-        const created = await createRoutine(idToken, routineName, exercises);
+        const created = await createRoutine(idToken, routineName, exercises, photo);
         setRoutines((current) => [created, ...current]);
       }
       resetCreation();
@@ -231,6 +277,15 @@ export default function RoutinesScreen() {
         style={styles.input}
         value={name}
       />
+      {photo ? <Image source={{ uri: photo }} style={styles.photo} /> : null}
+      <Button
+        label="Tomar foto"
+        onPress={() => void pickPhoto('camera')}
+        variant="text"
+        style={styles.spaced}
+      />
+      <Button label="Elegir de la galería" onPress={() => void pickPhoto('library')} variant="text" />
+      {photo ? <Button label="Quitar foto" onPress={() => setPhoto(null)} variant="text" /> : null}
       <Button label="Continuar" onPress={handleContinueToExercises} style={styles.spaced} />
       <Button label={cancelLabel} onPress={resetCreation} variant="text" />
     </View>
@@ -328,7 +383,7 @@ export default function RoutinesScreen() {
         <>
           <StatusBar style="light" />
           <Text style={styles.eyebrow}>ONEMOREREP</Text>
-          <Text style={styles.title}>Tus rutinas</Text>
+          <Text style={styles.title}>Tus rutinas {routines.length}</Text>
 
           {creationStep === null ? (
             <Button label="Crear rutina" onPress={handleStartCreation} style={styles.createButton} />
@@ -375,6 +430,7 @@ const styles = StyleSheet.create({
   },
   eyebrow: { color: colors.primary, fontSize: 13, fontWeight: '700', letterSpacing: 2 },
   title: { color: colors.text, fontFamily: fonts.display, fontSize: 38, marginTop: 8 },
+  photo: { borderRadius: radius.button, height: 160, marginTop: 16, width: '100%' },
   createButton: { marginTop: 24 },
   spaced: { marginTop: 14 },
   card: {

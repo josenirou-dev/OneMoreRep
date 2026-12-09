@@ -1,4 +1,4 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { colors, minTouch, radius } from '../constants/theme';
 import type { Routine } from '../lib/api';
 
@@ -26,6 +26,13 @@ export default function RoutineCard({
 
   return (
     <View style={styles.card}>
+      {routine.photo ? (
+        <Image
+          accessibilityLabel={`Foto de la rutina ${routine.name}`}
+          source={{ uri: routine.photo }}
+          style={styles.photo}
+        />
+      ) : null}
       <Text style={styles.title}>{routine.name}</Text>
       <Text style={styles.description}>
         {count ? `${count} ${count === 1 ? 'ejercicio' : 'ejercicios'}` : 'Sin ejercicios'}
@@ -86,6 +93,7 @@ const styles = StyleSheet.create({
     marginTop: 14,
     padding: 20
   },
+  photo: { borderRadius: radius.button, height: 160, marginBottom: 14, width: '100%' },
   title: { color: colors.text, fontSize: 20, fontWeight: '700' },
   description: { color: colors.textSecondary, fontSize: 16, lineHeight: 24, marginTop: 8 },
   actions: { flexDirection: 'row', marginTop: 10 },
