@@ -4,13 +4,14 @@ export type RoutineExercise = {
   sets: number;
   loadType?: 'bodyweight' | 'weighted' | 'both' | null;
   weightKg?: number | null;
+  /** Foto opcional del ejercicio: data URI JPEG. */
+  photo?: string | null;
 };
 
 export type Routine = {
   _id: string;
   name: string;
   exercises: RoutineExercise[];
-  photo?: string | null;
   createdAt: string;
   updatedAt: string;
 };
@@ -59,12 +60,11 @@ export function getRoutines(idToken: string) {
 export function createRoutine(
   idToken: string,
   name: string,
-  exercises: RoutineExercise[],
-  photo: string | null
+  exercises: RoutineExercise[]
 ) {
   return request<Routine>('/api/routines', idToken, {
     method: 'POST',
-    body: JSON.stringify({ name, exercises, photo })
+    body: JSON.stringify({ name, exercises })
   });
 }
 
@@ -72,12 +72,11 @@ export function updateRoutine(
   idToken: string,
   routineId: string,
   name: string,
-  exercises: RoutineExercise[],
-  photo: string | null
+  exercises: RoutineExercise[]
 ) {
   return request<Routine>(`/api/routines/${routineId}`, idToken, {
     method: 'PUT',
-    body: JSON.stringify({ name, exercises, photo })
+    body: JSON.stringify({ name, exercises })
   });
 }
 

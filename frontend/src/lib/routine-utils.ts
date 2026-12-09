@@ -20,10 +20,11 @@ export type ExerciseFormValues = {
   weightKg: string;
   usesBodyweight: boolean; // PC: peso corporal
   usesWeights: boolean; // Kg: carga externa
+  photo: string | null; // foto opcional (data URI JPEG)
 };
 
-/** Un ejercicio ya validado, sin la imagen (la imagen no se edita en esta versión). */
-export type ValidExercise = Pick<RoutineExercise, 'name' | 'sets' | 'loadType' | 'weightKg'>;
+/** Un ejercicio ya validado, listo para guardar. */
+export type ValidExercise = Pick<RoutineExercise, 'name' | 'sets' | 'loadType' | 'weightKg' | 'photo'>;
 
 /** Convierte los dos chips (PC y Kg) en el tipo de carga que guarda la API. */
 export function getLoadType(usesBodyweight: boolean, usesWeights: boolean): LoadType {
@@ -77,7 +78,8 @@ export function validateExercise(
       name,
       sets,
       loadType: getLoadType(values.usesBodyweight, values.usesWeights),
-      weightKg: values.usesWeights ? weightKg : null
+      weightKg: values.usesWeights ? weightKg : null,
+      photo: values.photo
     }
   };
 }
@@ -89,6 +91,7 @@ export function exerciseToFormValues(exercise: RoutineExercise): ExerciseFormVal
     sets: String(exercise.sets),
     weightKg: exercise.weightKg != null ? String(exercise.weightKg) : '',
     usesBodyweight: exercise.loadType === 'bodyweight' || exercise.loadType === 'both',
-    usesWeights: exercise.loadType === 'weighted' || exercise.loadType === 'both'
+    usesWeights: exercise.loadType === 'weighted' || exercise.loadType === 'both',
+    photo: exercise.photo ?? null
   };
 }

@@ -2,6 +2,9 @@ import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { colors, minTouch, radius } from '../constants/theme';
 import type { Routine } from '../lib/api';
 
+// Cuántos ejercicios se muestran en la tarjeta (el resto se resume como "y N más").
+const MAX_PREVIEW = 3;
+
 type RoutineCardProps = {
   routine: Routine;
   /** Bloquea los botones mientras se guarda, se borra o se está creando otra rutina. */
@@ -26,17 +29,25 @@ export default function RoutineCard({
 
   return (
     <View style={styles.card}>
-      {routine.photo ? (
-        <Image
-          accessibilityLabel={`Foto de la rutina ${routine.name}`}
-          source={{ uri: routine.photo }}
-          style={styles.photo}
-        />
-      ) : null}
       <Text style={styles.title}>{routine.name}</Text>
       <Text style={styles.description}>
         {count ? `${count} ${count === 1 ? 'ejercicio' : 'ejercicios'}` : 'Sin ejercicios'}
       </Text>
+      {routine.exercises?.slice(0, MAX_PREVIEW).map((exercise, index) => (
+        <View key={`${exercise.name}-${index}`} style={styles.exerciseRow}>
+          {exercise.photo ? (
+            <Image
+              accessibilityLabel={`Foto de ${exercise.name}`}
+              source={{ uri: exercise.photo }}
+              style={styles.thumb}
+            />
+          ) : null}
+          <Text style={styles.exerciseText}>
+            {exercise.name} · {exercise.sets} {exercise.sets === 1 ? 'serie' : 'series'}
+          </Text>
+        </View>
+      ))}
+      {count > MAX_PREVIEW ? <Text style={styles.more}>y {count - MAX_PREVIEW} más</Text> : null}
       <View style={styles.actions}>
         <CardAction
           accessibilityLabel={`Editar rutina ${routine.name}`}
@@ -93,9 +104,12 @@ const styles = StyleSheet.create({
     marginTop: 14,
     padding: 20
   },
-  photo: { borderRadius: radius.button, height: 160, marginBottom: 14, width: '100%' },
   title: { color: colors.text, fontSize: 20, fontWeight: '700' },
   description: { color: colors.textSecondary, fontSize: 16, lineHeight: 24, marginTop: 8 },
+  exerciseRow: { alignItems: 'center', flexDirection: 'row', marginTop: 12 },
+  thumb: { borderRadius: radius.button, height: 48, marginRight: 12, width: 64 },
+  exerciseText: { color: colors.text, flex: 1, fontSize: 16 },
+  more: { color: colors.textSecondary, fontSize: 14, marginTop: 10 },
   actions: { flexDirection: 'row', marginTop: 10 },
   action: { justifyContent: 'center', marginRight: 20, minHeight: minTouch },
   actionText: { fontSize: 16, fontWeight: '700' },

@@ -17,8 +17,7 @@ const cases = {
   'routines (foto)': {
     ownerId: 'uid-rechazado',
     name: 'Piernas',
-    exercises: [],
-    photo: 123, // la foto debe ser texto (data URI) o null
+    exercises: [{ name: 'Sentadillas', sets: 3, photo: 123 }], // la foto del ejercicio debe ser texto (data URI) o null
     ...stamps
   },
   workouts: {

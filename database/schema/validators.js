@@ -33,7 +33,6 @@ export const validators = {
   routines: document(['ownerId', 'name', 'exercises'], {
     ownerId: text(128),
     name: text(80),
-    photo: { bsonType: ['string', 'null'], maxLength: 700000 },
     exercises: {
       bsonType: 'array',
       maxItems: 20,
@@ -42,7 +41,8 @@ export const validators = {
         imageKey,
         loadType: { enum: ['bodyweight', 'weighted', 'both', null] },
         weightKg: { ...kilos, bsonType: [...kilos.bsonType, 'null'] },
-        sets: integer(1, 30)
+        sets: integer(1, 30),
+        photo: { bsonType: ['string', 'null'], maxLength: 150000 }
       })
     }
   }),

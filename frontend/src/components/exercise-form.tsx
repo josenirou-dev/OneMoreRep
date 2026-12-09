@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Image, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { colors, minTouch, radius } from '../constants/theme';
+import { pickPhoto } from '../lib/pick-photo';
 import {
   MAX_NAME_LENGTH,
   validateExercise,
@@ -14,7 +15,8 @@ const EMPTY_VALUES: ExerciseFormValues = {
   sets: '3',
   weightKg: '',
   usesBodyweight: false,
-  usesWeights: false
+  usesWeights: false,
+  photo: null
 };
 
 type ExerciseFormProps = {
@@ -48,6 +50,18 @@ export default function ExerciseForm({
   const setField = <K extends keyof ExerciseFormValues>(key: K, value: ExerciseFormValues[K]) =>
     setValues((current) => ({ ...current, [key]: value }));
 
+  /** Cámara o galería: la foto del ejercicio es opcional. */
+  const handlePhoto = async (source: 'camera' | 'library') => {
+    setError('');
+    const result = await pickPhoto(source);
+    if (!result) return; // el usuario canceló
+    if ('error' in result) {
+      setError(result.error);
+      return;
+    }
+    setField('photo', result.photo);
+  };
+
   const handleSubmit = () => {
     const result = validateExercise(values);
     if ('error' in result) {
@@ -74,6 +88,16 @@ export default function ExerciseForm({
         style={styles.input}
         value={values.name}
       />
+
+      <Text style={styles.hint}>Foto (opcional)</Text>
+      {values.photo ? <Image source={{ uri: values.photo }} style={styles.photo} /> : null}
+      <View style={styles.photoActions}>
+        <Button label="Tomar foto" onPress={() => void handlePhoto('camera')} variant="text" />
+        <Button label="Galería" onPress={() => void handlePhoto('library')} variant="text" />
+        {values.photo ? (
+          <Button label="Quitar foto" onPress={() => setField('photo', null)} variant="text" />
+        ) : null}
+      </View>
 
       <View style={styles.row}>
         <Text style={styles.label}>Series</Text>
@@ -192,6 +216,8 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     width: 88
   },
+  photo: { aspectRatio: 4 / 3, borderRadius: radius.button, marginTop: 8, width: '100%' },
+  photoActions: { flexDirection: 'row', flexWrap: 'wrap' },
   chips: { flexDirection: 'row', marginTop: 8 },
   chip: {
     alignItems: 'center',
