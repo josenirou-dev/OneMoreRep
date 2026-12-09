@@ -13,7 +13,8 @@ if (!mongoUri) {
 initializeApp({ credential: applicationDefault() });
 
 try {
-  await mongoose.connect(mongoUri);
+  // Base con validación, índices y datos de ejemplo (la creó database/schema/apply.js). Sin dbName, Mongoose usaría "test".
+  await mongoose.connect(mongoUri, { dbName: 'onemorerep_t3' });
   app.listen(port, '0.0.0.0', () => {
     console.log(`API lista en http://localhost:${port}`);
   });
