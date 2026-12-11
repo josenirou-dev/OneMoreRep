@@ -148,6 +148,27 @@ router.delete('/:routineId', async (request, response, next) => {
   }
 });
 
+// Último entrenamiento terminado de esta rutina (null si nunca se hizo): la app lo muestra como "la vez anterior".
+router.get('/:routineId/workouts/last', async (request, response, next) => {
+  if (!mongoose.isValidObjectId(request.params.routineId)) {
+    response.status(400).json({ error: 'La rutina indicada no es válida.' });
+    return;
+  }
+
+  try {
+    const workout = await Workout.findOne({
+      routineId: request.params.routineId,
+      ownerId: request.userId
+    })
+      .sort({ createdAt: -1 })
+      .lean();
+
+    response.json(workout);
+  } catch (error) {
+    next(error);
+  }
+});
+
 router.post('/:routineId/workouts', async (request, response, next) => {
   if (!mongoose.isValidObjectId(request.params.routineId)) {
     response.status(400).json({ error: 'La rutina indicada no es válida.' });

@@ -2,6 +2,7 @@ import cors from 'cors';
 import express from 'express';
 import mongoose from 'mongoose';
 import routinesRouter from './routes/routines.js';
+import workoutsRouter from './routes/workouts.js';
 
 const app = express();
 
@@ -16,6 +17,7 @@ app.get('/health', (_request, response) => {
 });
 
 app.use('/api/routines', routinesRouter);
+app.use('/api/workouts', workoutsRouter);
 
 app.use((error, _request, response, _next) => {
   console.error(error);
