@@ -5,7 +5,6 @@ import {
   ActivityIndicator,
   Alert,
   FlatList,
-  Image,
   RefreshControl,
   StyleSheet,
   Text,
@@ -15,7 +14,12 @@ import {
 import { auth } from '../../../firebaseConfig';
 import Button from '../../components/button';
 import ExerciseForm from '../../components/exercise-form';
+import ExerciseThumb from '../../components/exercise-thumb';
+import Greeting from '../../components/greeting';
+import { PhotoHero } from '../../components/photo-background';
+import { DumbbellIllustration } from '../../components/illustrations';
 import RoutineCard from '../../components/routine-card';
+import WorkoutSession from '../../components/workout-session';
 import { colors, fonts, minTouch, radius } from '../../constants/theme';
 import {
   createRoutine,
@@ -59,6 +63,8 @@ export default function RoutinesScreen() {
   // --- Datos que vienen del servidor ---
   const [routines, setRoutines] = useState<Routine[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  // Rutina que se está entrenando ahora (null = se ve la lista).
+  const [trainingRoutine, setTrainingRoutine] = useState<Routine | null>(null);
 
   // --- Estado del formulario de crear / editar ---
   const [creationStep, setCreationStep] = useState<CreationStep>(null);
@@ -211,6 +217,10 @@ export default function RoutinesScreen() {
 
   // ---------- Pantalla ----------
 
+  if (trainingRoutine) {
+    return <WorkoutSession routine={trainingRoutine} onClose={() => setTrainingRoutine(null)} />;
+  }
+
   const cancelLabel = isEditing ? 'Cancelar edición' : 'Descartar rutina';
 
   /** Paso 1: nombre de la rutina. */
@@ -259,7 +269,7 @@ export default function RoutinesScreen() {
             />
           ) : (
             <View style={styles.exerciseRow}>
-              {exercise.photo ? <Image source={{ uri: exercise.photo }} style={styles.thumb} /> : null}
+              <ExerciseThumb name={exercise.name} photo={exercise.photo} />
               <View style={styles.exerciseDetails}>
                 <Text style={styles.exerciseName}>{exercise.name}</Text>
                 <Text style={styles.exerciseSets}>
@@ -329,8 +339,10 @@ export default function RoutinesScreen() {
       ListHeaderComponent={
         <>
           <StatusBar style="light" />
-          <Text style={styles.eyebrow}>ONEMOREREP</Text>
-          <Text style={styles.title}>Tus rutinas {routines.length}</Text>
+          <PhotoHero position="center" source={require('../../../assets/images/foto-rutinas.jpg')}>
+            <Greeting             subtitle={routines.length ? 'Elige una rutina y toca Iniciar.' : 'Crea tu primera rutina para empezar.'}           />
+          </PhotoHero>
+          <Text style={styles.title}>Tus rutinas: {routines.length}</Text>
 
           {creationStep === null ? (
             <Button label="Crear rutina" onPress={handleStartCreation} style={styles.createButton} />
@@ -349,8 +361,9 @@ export default function RoutinesScreen() {
           <ActivityIndicator color={colors.primary} style={styles.loader} />
         ) : (
           <View style={styles.card}>
-            <Text style={styles.cardTitle}>Aún no tienes rutinas</Text>
-            <Text style={styles.description}>Crea una rutina arriba y aparecerá aquí.</Text>
+            <DumbbellIllustration />
+            <Text style={[styles.cardTitle, styles.centered]}>Aún no tienes rutinas</Text>
+            <Text style={[styles.description, styles.centered]}>Crea una rutina arriba y aparecerá aquí.</Text>
           </View>
         )
       }
@@ -359,6 +372,7 @@ export default function RoutinesScreen() {
           routine={item}
           disabled={cardsLocked}
           isDeleting={deletingRoutineId === item._id}
+          onStart={() => setTrainingRoutine(item)}
           onEdit={() => handleEditRoutine(item)}
           onDelete={() => confirmDeleteRoutine(item)}
         />
@@ -375,8 +389,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 24,
     paddingTop: 72
   },
-  eyebrow: { color: colors.primary, fontSize: 13, fontWeight: '700', letterSpacing: 2 },
-  title: { color: colors.text, fontFamily: fonts.display, fontSize: 38, marginTop: 8 },
+  title: { color: colors.text, fontFamily: fonts.display, fontSize: 38, marginTop: 20 },
   createButton: { marginTop: 24 },
   spaced: { marginTop: 14 },
   card: {
@@ -403,12 +416,12 @@ const styles = StyleSheet.create({
   sectionTitle: { color: colors.text, fontSize: 20, fontWeight: '700', marginTop: 32 },
   exerciseItem: { borderBottomColor: colors.border, borderBottomWidth: 1, paddingVertical: 14 },
   exerciseRow: { alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between' },
-  thumb: { borderRadius: radius.button, height: 48, marginRight: 12, width: 64 },
   exerciseDetails: { flex: 1 },
   exerciseName: { color: colors.text, fontSize: 16, fontWeight: '700' },
   exerciseSets: { color: colors.textSecondary, fontSize: 14, marginTop: 4 },
   exerciseActions: { alignItems: 'center', flexDirection: 'row' },
   rowAction: { minHeight: minTouch, paddingHorizontal: 8 },
   error: { color: colors.error, fontSize: 14, marginTop: 16 },
+  centered: { textAlign: 'center' },
   loader: { marginTop: 24 }
 });

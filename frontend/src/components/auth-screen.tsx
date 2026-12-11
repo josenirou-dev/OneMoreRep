@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { colors, fonts, minTouch } from '../constants/theme';
 import Logo from './logo';
+import PhotoBackground from './photo-background';
 
 type AuthScreenProps = {
   title: string;
@@ -28,6 +29,7 @@ export default function AuthScreen({ title, children, footerText, linkLabel, hre
   return (
     <View style={styles.screen}>
       <StatusBar style="light" />
+      <PhotoBackground dim={0.72} source={require('../../assets/images/foto-login.jpg')} />
       <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
         <Logo />
         <Text numberOfLines={1} style={styles.title}>
@@ -51,7 +53,7 @@ export function AuthMessage({ text, isError }: { text: string; isError: boolean 
 }
 
 const styles = StyleSheet.create({
-  screen: { backgroundColor: colors.background, flex: 1 },
+  screen: { backgroundColor: colors.background, flex: 1, overflow: 'hidden' },
   container: {
     alignItems: 'center',
     flexGrow: 1,

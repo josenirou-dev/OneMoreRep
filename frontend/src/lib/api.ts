@@ -85,3 +85,35 @@ export function deleteRoutine(idToken: string, routineId: string) {
     method: 'DELETE'
   });
 }
+
+export type WorkoutSet = { reps: number; weight: number };
+
+export type Workout = {
+  _id: string;
+  routineId: string;
+  routineName: string;
+  exercises: { name: string; sets: WorkoutSet[] }[];
+  createdAt: string;
+};
+
+/** Último entrenamiento de la rutina, o null si nunca se hizo. */
+export function getLastWorkout(idToken: string, routineId: string) {
+  return request<Workout | null>(`/api/routines/${routineId}/workouts/last`, idToken);
+}
+
+/** Guarda un entrenamiento terminado: una lista de series (reps y peso) por ejercicio, en el orden de la rutina. */
+export function createWorkout(
+  idToken: string,
+  routineId: string,
+  exercises: { sets: WorkoutSet[] }[]
+) {
+  return request<Workout>(`/api/routines/${routineId}/workouts`, idToken, {
+    method: 'POST',
+    body: JSON.stringify({ exercises })
+  });
+}
+
+/** Historial de entrenamientos del usuario, del más reciente al más antiguo. */
+export function getWorkouts(idToken: string) {
+  return request<Workout[]>('/api/workouts', idToken);
+}
