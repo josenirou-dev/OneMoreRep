@@ -137,3 +137,12 @@ El archivo de Figma contiene el sistema de diseño (logo, paleta, tipografía y 
 ## Licencia
 
 Ver [LICENSE](./LICENSE).
+
+## Créditos de imágenes
+
+Fotos de [Unsplash](https://unsplash.com) (Unsplash License, uso libre), en `frontend/assets/images/`:
+
+- `foto-rutinas.jpg`: [Person lifting barbell in gym](https://unsplash.com/photos/person-lifting-barbell-in-gym-qZ-U9z4TQ6A)
+- `foto-progreso.jpg`: [A black and white photo of a dumbbell](https://unsplash.com/photos/a-black-and-white-photo-of-a-dumbbell-JWK2H-2qz1Y)
+- `foto-entrenamiento.jpg`: [A man lifting a barbell in a gym](https://unsplash.com/photos/a-man-lifting-a-barbell-in-a-gym-YNxf9Ph3D9c)
+- `foto-login.jpg`: [Man lifting barbell in dark gym](https://unsplash.com/photos/man-lifting-barbell-in-dark-gym-4dlhin0ghOk)
