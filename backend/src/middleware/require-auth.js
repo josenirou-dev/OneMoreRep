@@ -14,6 +14,7 @@ export async function requireAuth(request, response, next) {
   try {
     const decodedToken = await getAuth().verifyIdToken(token);
     request.userId = decodedToken.uid;
+    request.userEmail = decodedToken.email;
     next();
   } catch (error) {
     console.warn('No se pudo verificar el token de Firebase:', error);

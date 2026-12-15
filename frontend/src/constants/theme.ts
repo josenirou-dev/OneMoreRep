@@ -7,7 +7,7 @@
  */
 export const colors = {
   // Primario (naranja): acción principal y marca
-  primary: '#FF5A36',
+  primary: '#F15423',
   primaryPressed: '#E04A28', // estado "presionado" de los botones
   primaryLight: '#FF8A76', // enlaces
   // Secundario (azul): información y foco

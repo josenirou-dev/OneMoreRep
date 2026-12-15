@@ -117,3 +117,24 @@ export function createWorkout(
 export function getWorkouts(idToken: string) {
   return request<Workout[]>('/api/workouts', idToken);
 }
+
+export type Goal = 'muscle' | 'fat' | 'maintain' | 'strength';
+export type Level = 'beginner' | 'intermediate' | 'advanced';
+
+/** Datos del perfil deportivo. Todo es opcional (null) salvo el nombre al guardar. */
+export type Profile = {
+  displayName: string | null;
+  heightCm: number | null;
+  weightKg: number | null;
+  goal: Goal | null;
+  level: Level | null;
+  weeklyDays: number | null;
+};
+
+export function getProfile(idToken: string) {
+  return request<Profile>('/api/profile', idToken);
+}
+
+export function saveProfile(idToken: string, profile: Profile) {
+  return request<Profile>('/api/profile', idToken, { method: 'PUT', body: JSON.stringify(profile) });
+}

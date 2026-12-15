@@ -27,7 +27,12 @@ export const validators = {
   users: document(['firebaseUid', 'email', 'displayName'], {
     firebaseUid: text(128),
     email: { bsonType: 'string', maxLength: 254, pattern: '^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$' },
-    displayName: text(80)
+    displayName: text(80),
+    heightCm: { bsonType: ['int', 'null'], minimum: 100, maximum: 250 },
+    weightKg: { bsonType: ['int', 'long', 'double', 'null'], minimum: 20, maximum: 400 },
+    goal: { enum: ['muscle', 'fat', 'maintain', 'strength', null] },
+    level: { enum: ['beginner', 'intermediate', 'advanced', null] },
+    weeklyDays: { bsonType: ['int', 'null'], minimum: 1, maximum: 7 }
   }),
 
   routines: document(['ownerId', 'name', 'exercises'], {
