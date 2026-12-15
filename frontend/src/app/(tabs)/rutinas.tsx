@@ -3,7 +3,6 @@ import { onAuthStateChanged } from 'firebase/auth';
 import { useCallback, useEffect, useState } from 'react';
 import {
   ActivityIndicator,
-  Alert,
   FlatList,
   RefreshControl,
   StyleSheet,
@@ -11,6 +10,7 @@ import {
   TextInput,
   View
 } from 'react-native';
+import { showAlert } from '../../lib/alert';
 import { auth } from '../../../firebaseConfig';
 import Button from '../../components/button';
 import ExerciseForm from '../../components/exercise-form';
@@ -209,7 +209,7 @@ export default function RoutinesScreen() {
 
   /** Pide confirmación antes de borrar: eliminar no se puede deshacer. */
   const confirmDeleteRoutine = (routine: Routine) => {
-    Alert.alert('Eliminar rutina', `¿Quieres eliminar "${routine.name}"? Esta acción no se puede deshacer.`, [
+    showAlert('Eliminar rutina', `¿Quieres eliminar "${routine.name}"? Esta acción no se puede deshacer.`, [
       { text: 'Cancelar', style: 'cancel' },
       { text: 'Eliminar', style: 'destructive', onPress: () => void handleDeleteRoutine(routine) }
     ]);

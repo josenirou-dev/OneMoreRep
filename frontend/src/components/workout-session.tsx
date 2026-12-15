@@ -2,7 +2,6 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
-  Alert,
   Animated,
   ScrollView,
   StyleSheet,
@@ -10,6 +9,7 @@ import {
   TextInput,
   View
 } from 'react-native';
+import { showAlert } from '../lib/alert';
 import { auth } from '../../firebaseConfig';
 import { colors, fonts, radius } from '../constants/theme';
 import { createWorkout, getLastWorkout, type Routine, type Workout, type WorkoutSet } from '../lib/api';
@@ -194,7 +194,7 @@ export default function WorkoutSession({ routine, onClose }: WorkoutSessionProps
         }))
       );
       const { title, message } = summarize(routine, inputs, last, duration);
-      Alert.alert(title, message, [{ text: 'OK', onPress: onClose }]);
+      showAlert(title, message, [{ text: 'OK', onPress: onClose }]);
     } catch (error) {
       setErrorMessage(error instanceof Error ? error.message : String(error));
     } finally {
@@ -203,7 +203,7 @@ export default function WorkoutSession({ routine, onClose }: WorkoutSessionProps
   };
 
   const confirmCancel = () =>
-    Alert.alert('Salir del entrenamiento', 'Se perderán las repeticiones que anotaste.', [
+    showAlert('Salir del entrenamiento', 'Se perderán las repeticiones que anotaste.', [
       { text: 'Seguir', style: 'cancel' },
       { text: 'Salir', style: 'destructive', onPress: onClose }
     ]);
