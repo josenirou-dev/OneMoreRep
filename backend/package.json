@@ -14,5 +14,10 @@
     "dev": "node --watch src/server.js",
     "start": "node src/server.js",
     "check": "node --check src/server.js && node --check src/app.js && node --check src/middleware/require-auth.js && node --check src/models/routine.js && node --check src/routes/routines.js && node --check src/routes/workouts.js && node --check src/routes/profile.js"
+  },
+  "overrides": {
+    "jwks-rsa": {
+      "jose": "^4.15.9"
+    }
   }
 }
